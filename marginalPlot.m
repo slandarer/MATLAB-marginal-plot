@@ -150,7 +150,7 @@ classdef marginalPlot < handle
             % ==========================================================================
             % Diaplay data on main axes.
             switch obj.MainType
-                case {'sactter', 1}
+                case {'scatter', 1}
                     for i = 1:obj.ClassNum
                         scatter(obj.axM, obj.DataSet{i}(:, 1), obj.DataSet{i}(:, 2), 70, 'filled', ...
                             'CData',obj.CData(i, :), 'MarkerFaceAlpha',.6);       
