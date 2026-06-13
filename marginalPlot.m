@@ -77,6 +77,8 @@ classdef marginalPlot < handle
         % CData = [ 47, 62, 66; 203,129, 70;   0, 64,115; 152, 58, 58;  20, 72, 83]./255;
 
         lgdHdl; pltHdl
+        XLen = [inf, -inf];
+        YLen = [inf, -inf];
     end
 
     methods
@@ -103,6 +105,15 @@ classdef marginalPlot < handle
 
             if size(obj.CData, 1) < obj.ClassNum
                 obj.CData = [obj.CData; .3 + .6.*rand([obj.ClassNum, 3])];
+            end
+
+            for i = 1:length(obj.DataSet)
+                tX = obj.DataSet{i}(:, 1);
+                tY = obj.DataSet{i}(:, 2);
+                obj.XLen(1) = min(obj.XLen(1), min(tX));
+                obj.XLen(2) = max(obj.XLen(2), max(tX));
+                obj.YLen(1) = min(obj.YLen(1), min(tY));
+                obj.YLen(2) = max(obj.YLen(2), max(tY));
             end
         end
 
@@ -282,7 +293,7 @@ classdef marginalPlot < handle
                     [f, xi] = ksdensity(tjDataX);
                     f(xi > max(tjDataX)) = []; xi(xi > max(tjDataX)) = [];
                     f(xi < min(tjDataX)) = []; xi(xi < min(tjDataX)) = [];
-                    fill(obj.axU, [xi, xi(end:-1:1)], [f, -f(end:-1:1)] .* 1.2 + i, obj.CData(i,:), ...
+                    fill(obj.axU, [xi, xi(end:-1:1)], [f, -f(end:-1:1)].*diff(obj.XLen)./12 + i, obj.CData(i,:), ...
                         'FaceAlpha',0.3, 'EdgeColor',obj.CData(i,:), 'LineWidth',1.2);
                     outliBool = isoutlier(tjDataX, 'quartiles');
                     outli = tjDataX(outliBool);
@@ -305,15 +316,15 @@ classdef marginalPlot < handle
                     obj.axU.YLim = [0, obj.ClassNum + 1];
                 case {'joyplot', 'ridgeline', 9}
                     [f,xi]=ksdensity(obj.DataSet{i}(:,1));
-                    fill(obj.axU, [xi, xi(1)], [f, 0] + (i - 1).*.5,obj.CData(i,:),...
+                    fill(obj.axU, [xi, xi(1)], [f, 0].*diff(obj.XLen)./12 + (i - 1).*.5,obj.CData(i,:),...
                         'FaceAlpha',0.3, 'EdgeColor','none');
-                    plot(obj.axU, xi, f + (i - 1).*.5, 'Color',obj.CData(i,:), 'LineWidth',1.2)
+                    plot(obj.axU, xi, f.*diff(obj.XLen)./12 + (i - 1).*.5, 'Color',obj.CData(i,:), 'LineWidth',1.2)
                 case {'half-violin', 10}
                     tjDataX = obj.DataSet{i}(:, 1); fullDataX = tjDataX;
                     [f, xi] = ksdensity(tjDataX);
                     f(xi > max(tjDataX)) = []; xi(xi > max(tjDataX)) = [];
                     f(xi < min(tjDataX)) = []; xi(xi < min(tjDataX)) = [];
-                    fill(obj.axU, [xi(1), xi, xi(end)], [0, f, 0] .* 1.2 + i + 0.15, obj.CData(i,:), ...
+                    fill(obj.axU, [xi(1), xi, xi(end)], [0, f, 0].*diff(obj.XLen)./12 + i + 0.15, obj.CData(i,:), ...
                         'FaceAlpha',0.3, 'EdgeColor',obj.CData(i,:), 'LineWidth',1.2);
                     outliBool = isoutlier(tjDataX, 'quartiles');
                     outli = tjDataX(outliBool);
@@ -334,7 +345,7 @@ classdef marginalPlot < handle
                     [f, xi] = ksdensity(tjDataX);
                     f(xi > max(tjDataX)) = []; xi(xi > max(tjDataX)) = [];
                     f(xi < min(tjDataX)) = []; xi(xi < min(tjDataX)) = [];
-                    fill(obj.axU, [xi(1), xi, xi(end)], [0, f, 0] .* 1.2 + i + 0.15, obj.CData(i,:), ...
+                    fill(obj.axU, [xi(1), xi, xi(end)], [0, f, 0].*diff(obj.XLen)./12 + i + 0.15, obj.CData(i,:), ...
                         'FaceAlpha',0.3, 'EdgeColor',obj.CData(i,:), 'LineWidth',1.2);
                     scatter(obj.axU, obj.DataSet{i}(:, 1), obj.DataSet{i}(:, 1) .* 0 + i - 0.2 + 0.22 .* (rand(size(obj.DataSet{i}, 1), 1) - 0.5), ...
                         45, 'filled', 'CData',obj.CData(i,:), 'LineWidth',1.2, 'MarkerFaceAlpha',0.3)
@@ -399,7 +410,7 @@ classdef marginalPlot < handle
                     [f, yi] = ksdensity(tjDataY);
                     f(yi > max(tjDataY)) = []; yi(yi > max(tjDataY)) = [];
                     f(yi < min(tjDataY)) = []; yi(yi < min(tjDataY)) = [];
-                    fill(obj.axR, [f, -f(end:-1:1)] .* 1.2 + i, [yi, yi(end:-1:1)], obj.CData(i,:), ...
+                    fill(obj.axR, [f, -f(end:-1:1)].*diff(obj.YLen)./12 + i, [yi, yi(end:-1:1)], obj.CData(i,:), ...
                         'FaceAlpha',0.3, 'EdgeColor',obj.CData(i,:), 'LineWidth',1.2);
                     outliBool = isoutlier(tjDataY, 'quartiles');
                     outli = tjDataY(outliBool);
@@ -422,15 +433,15 @@ classdef marginalPlot < handle
                     obj.axR.XLim = [0, obj.ClassNum + 1];
                 case {'joyplot', 'ridgeline', 9}
                     [f, yi] = ksdensity(obj.DataSet{i}(:,2));
-                    fill(obj.axR, [f, 0] + (i - 1).*.5, [yi, yi(1)], obj.CData(i,:),...
+                    fill(obj.axR, [f, 0].*diff(obj.YLen)./12 + (i - 1).*.5, [yi, yi(1)], obj.CData(i,:),...
                         'FaceAlpha',0.3, 'EdgeColor','none');
-                    plot(obj.axR, f + (i - 1).*.5, yi, 'Color',obj.CData(i,:), 'LineWidth',1.2)
+                    plot(obj.axR, f.*diff(obj.YLen)./12 + (i - 1).*.5, yi, 'Color',obj.CData(i,:), 'LineWidth',1.2)
                 case {'half-violin', 10}
                     tjDataY = obj.DataSet{i}(:, 2); fullDataY = tjDataY;
                     [f, yi] = ksdensity(tjDataY);
                     f(yi > max(tjDataY)) = []; yi(yi > max(tjDataY)) = [];
                     f(yi < min(tjDataY)) = []; yi(yi < min(tjDataY)) = [];
-                    fill(obj.axR, [0, f, 0] .* 1.2 + i + 0.15, [yi(1), yi, yi(end)], obj.CData(i,:), ...
+                    fill(obj.axR, [0, f, 0].*diff(obj.YLen)./12 + i + 0.15, [yi(1), yi, yi(end)], obj.CData(i,:), ...
                         'FaceAlpha',0.3, 'EdgeColor',obj.CData(i,:), 'LineWidth',1.2);
                     outliBool = isoutlier(tjDataY, 'quartiles');
                     outli = tjDataY(outliBool);
@@ -451,7 +462,7 @@ classdef marginalPlot < handle
                     [f, yi] = ksdensity(tjDataY);
                     f(yi > max(tjDataY)) = []; yi(yi > max(tjDataY)) = [];
                     f(yi < min(tjDataY)) = []; yi(yi < min(tjDataY)) = [];
-                    fill(obj.axR, [0, f, 0] .* 1.2 + i + 0.15, [yi(1), yi, yi(end)], obj.CData(i,:), ...
+                    fill(obj.axR, [0, f, 0].*diff(obj.YLen)./12 + i + 0.15, [yi(1), yi, yi(end)], obj.CData(i,:), ...
                         'FaceAlpha',0.3, 'EdgeColor',obj.CData(i,:), 'LineWidth',1.2);
                     scatter(obj.axR, obj.DataSet{i}(:, 2) .* 0 + i - 0.2 + 0.22 .* (rand(size(obj.DataSet{i}, 1), 1) - 0.5) .* 2, ...
                         obj.DataSet{i}(:, 2), 45, 'filled', 'CData',obj.CData(i,:), 'LineWidth',1.2, 'MarkerFaceAlpha',0.3)
